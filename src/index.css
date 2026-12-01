@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222.2 84% 4.9%;
+    --sidebar-primary: 221.2 83.2% 53.3%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222.2 47.4% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 221.2 83.2% 53.3%;
+
+    --radius: 1rem;
+
+    /* Custom Theme Palette (VisionOS Inspired) */
+    --v-base: 240 5% 96%;
+    --v-surface: 0 0% 100% / 0.7;
+    --v-surface-hover: 0 0% 100% / 0.85;
+    --v-border: 240 5% 90% / 0.5;
+    --v-border-strong: 240 5% 85%;
+    --v-text: 240 10% 15%;
+    --v-text-muted: 240 5% 45%;
+
+    --brand-blue: 215 100% 55%;
+    --brand-purple: 260 90% 65%;
+    --brand-pink: 330 85% 60%;
+    --brand-orange: 25 95% 55%;
+    --brand-green: 150 75% 45%;
+
+    --font-display: 'Plus Jakarta Sans', sans-serif;
+    --font-heading: 'Plus Jakarta Sans', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  .dark {
+    --background: 240 10% 4%;
+    --foreground: 210 40% 98%;
+    --card: 240 8% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 240 8% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 240 7% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 240 7% 17%;
+    --muted-foreground: 215 20% 76%;
+    --accent: 240 7% 20%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 62% 38%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 240 7% 26%;
+    --input: 240 7% 30%;
+    --ring: 217 91% 65%;
+
+    --sidebar-background: 240 10% 5%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
+    --sidebar-accent: 240 7% 17%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 240 7% 24%;
+    --sidebar-ring: 217 91% 65%;
+
+    --v-base: 240 10% 4%;
+    --v-surface: 240 8% 12% / 0.92;
+    --v-surface-hover: 240 8% 16% / 0.98;
+    --v-border: 240 10% 28% / 0.85;
+    --v-border-strong: 240 10% 36%;
+    --v-text: 210 20% 95%;
+    --v-text-muted: 215 20% 76%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+    background-color: hsl(var(--v-base));
+    color: hsl(var(--v-text));
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.02em; }
+}
+
+@layer components {
+  /* ===========================
+     GLASS & BENTO SYSTEM 
+     =========================== */
+  .glass-panel {
+    background: hsl(var(--v-surface));
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid hsl(var(--v-border));
+    box-shadow: 
+      0 4px 24px -1px rgba(0,0,0,0.04),
+      0 1px 2px -1px rgba(0,0,0,0.02);
+  }
+
+  .bento-card {
+    @apply glass-panel rounded-2xl p-5 relative overflow-hidden transition-all duration-300;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  
+  .bento-card:hover {
+    background: hsl(var(--v-surface-hover));
+    transform: translateY(-2px) scale(1.005);
+    box-shadow: 
+      0 12px 32px -4px rgba(0,0,0,0.08),
+      0 4px 12px -2px rgba(0,0,0,0.04);
+    border-color: hsl(var(--v-border-strong));
+  }
+
+  .text-gradient {
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-image: linear-gradient(135deg, hsl(var(--brand-blue)), hsl(var(--brand-purple)));
+  }
+
+  /* Buttons */
+  .btn-premium {
+    @apply flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl font-heading font-semibold text-sm transition-all duration-300;
+    background: hsl(var(--text));
+    color: hsl(var(--v-base));
+    box-shadow: 0 4px 14px 0 rgba(0,0,0,0.1);
+  }
+  .btn-premium:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+
+  /* Status Chips */
+  .status-chip { @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold; }
+  .chip-success { background: hsl(var(--brand-green) / 0.1); color: hsl(var(--brand-green)); }
+  .chip-warning { background: hsl(var(--brand-orange) / 0.1); color: hsl(var(--brand-orange)); }
+  .chip-error   { background: hsl(var(--brand-pink) / 0.1); color: hsl(var(--brand-pink)); }
+  .chip-info    { background: hsl(var(--brand-blue) / 0.1); color: hsl(var(--brand-blue)); }
+
+  /* Table styling */
+  .data-table-modern { @apply w-full text-left border-collapse; }
+  .data-table-modern th {
+    @apply py-3 px-4 text-xs font-heading font-semibold text-muted-foreground uppercase tracking-wider border-b border-border/60 bg-muted/30;
+  }
+  .data-table-modern td { @apply py-3 px-4 text-sm border-b border-border/30 transition-colors duration-200; }
+  .data-table-modern tr:hover td { background: hsl(var(--v-surface-hover)); }
+}
+
+/* Base custom scroll */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--v-text-muted) / 0.3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--v-text-muted) / 0.5); }
+
+/* Animation Utils */
+.mesh-bg {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  background: 
+    radial-gradient(circle at 10% 20%, hsl(var(--brand-blue) / 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, hsl(var(--brand-purple) / 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 90% 10%, hsl(var(--brand-pink) / 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 40% 60%, hsl(var(--brand-green) / 0.08) 0%, transparent 50%);
+  filter: blur(60px);
+  animation: mesh-flow 20s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes mesh-flow {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-2%, 3%) scale(1.05); }
+  100% { transform: translate(2%, -4%) scale(0.95); }
+}
