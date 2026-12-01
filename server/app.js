@@ -47,7 +47,7 @@ if (usePostgres) {
     connectionString: process.env.DATABASE_URL,
     max: isVercel ? 1 : 5,
     allowExitOnIdle: isVercel,
-    connectionTimeoutMillis: 10000,
+    connectionTimeoutMillis: 30000,
   });
   dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
   databaseReady = pool.query(readFileSync(join(serverDirectory, 'schema.postgres.sql'), 'utf8'));
