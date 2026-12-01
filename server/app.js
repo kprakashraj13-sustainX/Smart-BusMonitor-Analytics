@@ -1,5 +1,5 @@
 // Added: Express authentication backend for the existing React app.
-import 'dotenv/config';
+import { config as loadEnv } from 'dotenv';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -10,9 +10,13 @@ import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import { z } from 'zod';
 
+loadEnv({ path: '.env.local' });
+loadEnv();
+
 const serverDirectory = dirname(fileURLToPath(import.meta.url));
 const dataDirectory = resolve(process.env.AUTH_DATA_DIR || join(serverDirectory, 'data'));
 const isProduction = process.env.NODE_ENV === 'production';
+const usePostgres = isProduction || Boolean(process.env.DATABASE_URL);
 const sessionSecret = process.env.SESSION_SECRET || (!isProduction ? randomBytes(32).toString('hex') : undefined);
 const sessionCookieName = 'smartcity.sid';
 const sessionIdleMs = 30 * 60 * 1000;
@@ -32,13 +36,19 @@ let recordFailedAttempt;
 let sessionStore;
 let dummyPasswordHash;
 
-if (isProduction) {
+if (usePostgres) {
   const { default: pg } = await import('pg');
   const connectPgSimple = (await import('connect-pg-simple')).default;
   if (!process.env.DATABASE_URL) {
     throw new Error('Set DATABASE_URL to a managed PostgreSQL connection string in Vercel.');
   }
-  pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+  const isVercel = Boolean(process.env.VERCEL);
+  pool = new pg.Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: isVercel ? 1 : 5,
+    allowExitOnIdle: isVercel,
+    connectionTimeoutMillis: 10000,
+  });
   dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
   databaseReady = pool.query(readFileSync(join(serverDirectory, 'schema.postgres.sql'), 'utf8'));
   getUserByEmail = async email => (await pool.query(
@@ -166,7 +176,7 @@ function getRateLimitKey(req) {
 }
 
 async function failedLoginLimiter(req, res, next) {
-  if (!isProduction) return localFailedLoginLimiter(req, res, next);
+  if (!usePostgres) return localFailedLoginLimiter(req, res, next);
   try {
     const attempt = await recordFailedAttempt(getRateLimitKey(req));
     if (attempt.failures > 5) {
@@ -243,7 +253,7 @@ app.post('/api/auth/login', requireCsrf, failedLoginLimiter, asyncRoute(async (r
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
-  if (isProduction) await deleteFailedAttempts(getRateLimitKey(req));
+  if (usePostgres) await deleteFailedAttempts(getRateLimitKey(req));
   await regenerateSession(req);
   req.session.userId = row.id;
   req.session.csrfToken = createCsrfToken();
