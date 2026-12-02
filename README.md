@@ -1,31 +1,25 @@
-# Smart City Connect
+## About the Project
 
-Smart City Connect is a React, TypeScript, and Vite application for transport schedules, ticket booking, tracking, and analytics across Tamil Nadu.
+**Smart Bus Commando (Smart City Connect)** is a full-stack smart transportation and mobility analytics platform designed to simplify public transportation management across Tamil Nadu.
 
-## Run locally
+The platform integrates bus schedules, route information, passenger analytics, fleet monitoring, simulated ticket booking, EV charging infrastructure, and predictive insights into a unified, responsive dashboard.
 
-Install Node.js, then run these commands from the project directory:
+Built using React, TypeScript, Node.js, Express, and PostgreSQL, the application incorporates secure authentication, interactive data visualization, and cloud-based deployment.
 
-```sh
-npm install
-npm run dev
-```
+The project aims to support data-driven decision-making, improve transportation accessibility, optimize fleet allocation, and promote sustainable urban mobility.
 
-This starts the Vite website and Express authentication API. Open the local URL printed by Vite (usually `http://localhost:8080`). Local users and sessions are stored in `server/data/` using SQLite.
+This project demonstrates the practical application of full-stack development, cloud computing, cybersecurity, data analytics, and intelligent transportation systems.
 
-## Deploy to Vercel
+**Key Highlights**
+- District-level transportation network coverage
+- Interactive dashboards and passenger analytics
+- Bus route monitoring and fleet management
+- AI-assisted predictive insights
+- Secure user authentication
+- Responsive and user-friendly interface
+- Cloud deployment using Vercel and Neon
+- Automated deployment through GitHub
 
-The website is built as static files, and the Express authentication API runs as a Vercel Function. Production authentication requires a managed PostgreSQL database because local SQLite files are not persistent in Vercel serverless functions.
+**Live Application:** https://smart-city-connect-sustain-x3.vercel.app
 
-1. Create a PostgreSQL database (for example, on Neon).
-2. Import this GitHub repository into Vercel and set the project root to this directory.
-3. Add these Vercel environment variables for Production and Preview:
-   - `DATABASE_URL`: the database provider's PostgreSQL connection string with SSL enabled.
-   - `SESSION_SECRET`: a private random secret of at least 32 characters.
-4. Deploy. The database schema is applied automatically when the API starts.
-
-Vercel enables production mode automatically. Session cookies are `HttpOnly`, `Secure`, and expire after 30 minutes of inactivity; serve the production app over HTTPS. Never commit `.env` files, database URLs, or session secrets.
-
-## Other production hosting
-
-For a persistent single Node.js server, run `npm run build`, set `NODE_ENV=production` and a private `SESSION_SECRET`, then run `npm start`. SQLite user and session databases are stored under `server/data/`; keep that directory on persistent storage.
+*Note: The platform currently uses demonstration datasets and simulated booking functionality.*
