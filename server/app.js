@@ -86,7 +86,6 @@ if (usePostgres) {
   });
 } else {
   const { default: Database } = await import('better-sqlite3');
-  const connectSqlite3 = (await import('connect-sqlite3')).default;
   mkdirSync(dataDirectory, { recursive: true });
   database = new Database(join(dataDirectory, 'auth.sqlite'));
   database.pragma('journal_mode = WAL');
@@ -115,12 +114,61 @@ if (usePostgres) {
     return failedAttempts.get(key);
   };
   deleteFailedAttempts = key => { failedAttempts.delete(key); };
-  const SQLiteStore = connectSqlite3(session);
-  sessionStore = new SQLiteStore({
-    db: 'sessions.sqlite',
-    dir: dataDirectory,
-    ttl: sessionIdleMs / 1000,
-  });
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS sessions (
+      sid TEXT PRIMARY KEY,
+      sess TEXT NOT NULL,
+      expired INTEGER NOT NULL
+    );
+  `);
+  const getSession = database.prepare('SELECT sess FROM sessions WHERE sid = ? AND expired > ?');
+  const setSession = database.prepare(`
+    INSERT INTO sessions (sid, sess, expired) VALUES (?, ?, ?)
+    ON CONFLICT(sid) DO UPDATE SET sess = excluded.sess, expired = excluded.expired
+  `);
+  const destroySession = database.prepare('DELETE FROM sessions WHERE sid = ?');
+  const touchSession = database.prepare('UPDATE sessions SET expired = ? WHERE sid = ?');
+  class SQLiteSessionStore extends session.Store {
+    get(sid, callback) {
+      try {
+        const row = getSession.get(sid, Date.now());
+        callback(null, row ? JSON.parse(row.sess) : null);
+      } catch (error) {
+        callback(error);
+      }
+    }
+    set(sid, sess, callback) {
+      try {
+        const expires = Number(sess.cookie?.expires)
+          ? new Date(sess.cookie.expires).getTime()
+          : Date.now() + sessionIdleMs;
+        setSession.run(sid, JSON.stringify(sess), expires);
+        callback(null);
+      } catch (error) {
+        callback(error);
+      }
+    }
+    destroy(sid, callback) {
+      try {
+        destroySession.run(sid);
+        callback(null);
+      } catch (error) {
+        callback(error);
+      }
+    }
+    touch(sid, sess, callback) {
+      try {
+        const expires = Number(sess.cookie?.expires)
+          ? new Date(sess.cookie.expires).getTime()
+          : Date.now() + sessionIdleMs;
+        touchSession.run(expires, sid);
+        callback(null);
+      } catch (error) {
+        callback(error);
+      }
+    }
+  }
+  sessionStore = new SQLiteSessionStore();
   databaseReady = Promise.resolve();
 }
 
